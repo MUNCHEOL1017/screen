@@ -1,0 +1,12 @@
+# PHP 파일 직접 접근 차단 (api/ 제외)
+<FilesMatch "^(config|db)\.php$">
+  Order allow,deny
+  Deny from all
+</FilesMatch>
+
+# 디렉토리 목록 비활성화
+Options -Indexes
+
+# PHP 세션 보안 강화
+php_value session.cookie_httponly 1
+php_value session.use_strict_mode 1

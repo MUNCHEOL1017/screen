@@ -1,0 +1,12 @@
+# DB 접속 정보 — 절대 커밋하지 않음
+config.php
+
+# 운영체제 / 에디터
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+
+# 로그
+*.log

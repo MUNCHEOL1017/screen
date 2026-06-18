@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>복수센트럴자이 스크린골프 예약</title>
+  <style>
+    :root {
+      --green: #2e7d32;
+      --green-light: #4caf50;
+      --green-pale: #e8f5e9;
+      --green-dark: #1b5e20;
+      --accent: #ff8f00;
+      --gray: #757575;
+      --gray-light: #f5f5f5;
+      --gray-border: #e0e0e0;
+      --white: #ffffff;
+      --red: #c62828;
+      --red-light: #ffebee;
+      --shadow: 0 2px 12px rgba(0,0,0,0.10);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: var(--gray-light); color: #212121; min-height: 100vh; }
+
+    /* NAV */
+    .nav { background: var(--green-dark); color: #fff; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+    .nav-title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .nav-title span { font-size: 22px; }
+    .nav-right { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    .nav-user { background: rgba(255,255,255,.15); padding: 4px 12px; border-radius: 20px; }
+    .btn-logout { background: none; border: 1px solid rgba(255,255,255,.5); color: #fff; padding: 4px 12px; border-radius: 20px; cursor: pointer; font-size: 13px; }
+    .btn-logout:hover { background: rgba(255,255,255,.1); }
+
+    /* TABS */
+    .tabs { display: flex; background: var(--white); border-bottom: 2px solid var(--gray-border); }
+    .tab { flex: 1; padding: 14px 8px; text-align: center; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--gray); border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all .2s; }
+    .tab.active { color: var(--green); border-bottom-color: var(--green); font-weight: 700; }
+    .tab:hover:not(.active) { background: var(--green-pale); }
+
+    /* PAGES */
+    .page { display: none; padding: 20px; max-width: 700px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* CARDS */
+    .card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--green-dark); margin-bottom: 16px; display: flex; align-items: center; gap: 6px; }
+
+    /* BUTTONS */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-primary:disabled { background: #bdbdbd; cursor: not-allowed; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover { background: #b71c1c; }
+    .btn-outline { background: #fff; color: var(--green); border: 2px solid var(--green); }
+    .btn-outline:hover { background: var(--green-pale); }
+    .btn-sm { padding: 6px 14px; font-size: 13px; }
+    .btn-full { width: 100%; }
+
+    /* LOGIN */
+    #login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-light) 100%); }
+    .login-box { background: #fff; border-radius: 20px; padding: 40px 32px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,.2); }
+    .login-logo { text-align: center; margin-bottom: 28px; }
+    .login-logo .icon { font-size: 52px; }
+    .login-logo h1 { font-size: 22px; font-weight: 800; color: var(--green-dark); margin-top: 8px; }
+    .login-logo p { color: var(--gray); font-size: 13px; margin-top: 4px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #424242; margin-bottom: 6px; }
+    .form-row { display: flex; gap: 8px; }
+    .form-control { width: 100%; padding: 11px 14px; border: 1.5px solid var(--gray-border); border-radius: 8px; font-size: 14px; outline: none; transition: border-color .2s; }
+    .form-control:focus { border-color: var(--green); }
+    .form-control:disabled { background: #f9f9f9; color: #aaa; cursor: not-allowed; }
+    select.form-control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23757575' stroke-width='2' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+    .login-error { background: var(--red-light); color: var(--red); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+    .login-hint { text-align: center; font-size: 12px; color: var(--gray); margin-top: 16px; }
+
+    /* LOADING */
+    .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(255,255,255,.85); z-index: 2000; align-items: center; justify-content: center; flex-direction: column; gap: 12px; }
+    .loading-overlay.show { display: flex; }
+    .spinner { width: 36px; height: 36px; border: 4px solid var(--gray-border); border-top-color: var(--green); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* CALENDAR */
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cal-title { font-size: 16px; font-weight: 700; }
+    .cal-nav { background: none; border: 1px solid var(--gray-border); border-radius: 6px; width: 32px; height: 32px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+    .cal-nav:hover { background: var(--green-pale); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-day-label { text-align: center; font-size: 12px; font-weight: 600; color: var(--gray); padding: 4px 0; }
+    .cal-day-label:first-child { color: #e53935; }
+    .cal-day-label:last-child { color: #1565c0; }
+    .cal-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 13px; cursor: pointer; transition: all .15s; border: 2px solid transparent; position: relative; }
+    .cal-cell:hover:not(.disabled):not(.empty) { background: var(--green-pale); }
+    .cal-cell.today { font-weight: 700; color: var(--green); }
+    .cal-cell.selected { background: var(--green) !important; color: #fff !important; font-weight: 700; }
+    .cal-cell.disabled { color: #ccc; cursor: not-allowed; }
+    .cal-cell.has-reservation::after { content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 5px; height: 5px; background: var(--accent); border-radius: 50%; }
+    .cal-cell.full::after { background: var(--red); }
+    .cal-cell.sun { color: #e53935; }
+    .cal-cell.sat { color: #1565c0; }
+    .cal-cell.empty { cursor: default; }
+
+    /* TIME SLOTS */
+    .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .time-slot { padding: 10px 6px; text-align: center; border-radius: 8px; border: 2px solid var(--gray-border); cursor: pointer; font-size: 13px; font-weight: 500; transition: all .15s; }
+    .time-slot:hover:not(.taken):not(.past) { border-color: var(--green); background: var(--green-pale); color: var(--green); }
+    .time-slot.selected { background: var(--green); color: #fff; border-color: var(--green); }
+    .time-slot.taken { background: #fafafa; color: #ccc; cursor: not-allowed; border-color: var(--gray-border); }
+    .time-slot.past { background: #fafafa; color: #ccc; cursor: not-allowed; }
+    .time-slot.my-reservation { background: var(--accent); color: #fff; border-color: var(--accent); cursor: not-allowed; }
+    .time-slot small { display: block; font-size: 11px; margin-top: 2px; }
+
+    /* BAY */
+    .bay-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .bay-card { padding: 16px; border-radius: 10px; border: 2px solid var(--gray-border); cursor: pointer; transition: all .15s; text-align: center; }
+    .bay-card:hover:not(.taken) { border-color: var(--green); background: var(--green-pale); }
+    .bay-card.selected { border-color: var(--green); background: var(--green); color: #fff; }
+    .bay-card.taken { background: #fafafa; color: #bbb; cursor: not-allowed; }
+    .bay-card .bay-icon { font-size: 28px; }
+    .bay-card .bay-name { font-size: 14px; font-weight: 700; margin-top: 4px; }
+    .bay-card .bay-status { font-size: 12px; margin-top: 2px; }
+
+    /* RESERVATION LIST */
+    .res-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--gray-border); gap: 12px; }
+    .res-item:last-child { border-bottom: none; }
+    .res-info { flex: 1; }
+    .res-date { font-size: 15px; font-weight: 700; color: var(--green-dark); }
+    .res-detail { font-size: 13px; color: var(--gray); margin-top: 3px; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-green { background: var(--green-pale); color: var(--green-dark); }
+    .badge-red { background: var(--red-light); color: var(--red); }
+    .badge-gray { background: #f5f5f5; color: var(--gray); }
+
+    /* STATUS TABLE */
+    .status-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .status-table th { background: var(--green-dark); color: #fff; padding: 10px 8px; text-align: center; }
+    .status-table td { padding: 8px; text-align: center; border-bottom: 1px solid var(--gray-border); }
+    .status-table tr:hover td { background: var(--green-pale); }
+    .cell-taken { background: #ffebee; color: var(--red); font-weight: 600; border-radius: 4px; padding: 3px 8px; font-size: 12px; }
+    .cell-free { color: #bdbdbd; }
+    .cell-mine { background: var(--green-pale); color: var(--green-dark); font-weight: 600; border-radius: 4px; padding: 3px 8px; font-size: 12px; }
+
+    /* NOTICE */
+    .notice-item { background: var(--green-pale); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 10px; }
+    .notice-item .notice-title { font-weight: 700; font-size: 14px; color: var(--green-dark); }
+    .notice-item .notice-body { font-size: 13px; color: #424242; margin-top: 4px; }
+    .notice-item .notice-date { font-size: 11px; color: var(--gray); margin-top: 6px; }
+
+    /* LEGEND */
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--gray); }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+    /* ADMIN */
+    .admin-badge { background: var(--accent); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #212121; color: #fff; padding: 12px 24px; border-radius: 24px; font-size: 14px; z-index: 9999; transition: transform .3s; pointer-events: none; white-space: nowrap; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* MODAL */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; padding: 28px; width: 100%; max-width: 440px; box-shadow: 0 8px 32px rgba(0,0,0,.3); }
+    .modal-title { font-size: 18px; font-weight: 700; color: var(--green-dark); margin-bottom: 16px; }
+    .modal-body { color: #424242; font-size: 14px; line-height: 1.7; margin-bottom: 20px; }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* EMPTY */
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--gray); }
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    /* STEP */
+    .step-indicator { display: flex; align-items: center; margin-bottom: 20px; }
+    .step { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--gray); }
+    .step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--gray-border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .step.active .step-num { background: var(--green); color: #fff; }
+    .step.active { color: var(--green); font-weight: 600; }
+    .step.done .step-num { background: var(--green-light); color: #fff; }
+    .step-line { flex: 1; height: 2px; background: var(--gray-border); margin: 0 6px; }
+    .step-line.done { background: var(--green-light); }
+
+    @media (max-width: 480px) {
+      .page { padding: 12px; }
+      .time-grid { grid-template-columns: repeat(3, 1fr); }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 로딩 오버레이 -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <div style="font-size:14px;color:var(--gray);">잠시만 기다려주세요...</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-page">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">⛳</div>
+      <h1>복수센트럴자이</h1>
+      <p>스크린골프 예약 시스템</p>
+    </div>
+    <div class="login-error" id="login-error"></div>
+    <div class="form-group">
+      <label>동 / 호수</label>
+      <div class="form-row">
+        <select class="form-control" id="login-dong">
+          <option value="">동 선택</option>
+        </select>
+        <select class="form-control" id="login-ho" disabled>
+          <option value="">동을 먼저 선택</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>비밀번호</label>
+      <input type="password" class="form-control" id="login-pw" placeholder="비밀번호 입력" />
+    </div>
+    <button class="btn btn-primary btn-full" id="login-btn" onclick="doLogin()" style="margin-top:8px;">로그인</button>
+    <div class="login-hint">
+      최초 비밀번호: <b>0000</b> &nbsp;|&nbsp; 관리자: 101동 101호 / <b>admin</b>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+  <nav class="nav">
+    <div class="nav-title"><span>⛳</span> 복수센트럴자이 스크린골프</div>
+    <div class="nav-right">
+      <span class="nav-user" id="nav-user"></span>
+      <button class="btn-logout" onclick="doLogout()">로그아웃</button>
+    </div>
+  </nav>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" onclick="showTab('reserve')">예약하기</div>
+    <div class="tab" onclick="showTab('status')">예약현황</div>
+    <div class="tab" onclick="showTab('my')">내 예약</div>
+    <div class="tab" onclick="showTab('notice')">공지사항</div>
+    <div class="tab" id="admin-tab" style="display:none;" onclick="showTab('admin')">관리자</div>
+  </div>
+
+  <!-- 예약하기 -->
+  <div class="page active" id="page-reserve">
+    <div class="step-indicator">
+      <div class="step active" id="step1"><div class="step-num">1</div> 날짜</div>
+      <div class="step-line" id="line1"></div>
+      <div class="step" id="step2"><div class="step-num">2</div> 시간</div>
+      <div class="step-line" id="line2"></div>
+      <div class="step" id="step3"><div class="step-num">3</div> 타석</div>
+      <div class="step-line" id="line3"></div>
+      <div class="step" id="step4"><div class="step-num">4</div> 확인</div>
+    </div>
+
+    <div class="card" id="section-date">
+      <div class="card-title">📅 날짜 선택</div>
+      <div class="cal-header">
+        <button class="cal-nav" onclick="calNav(-1)">‹</button>
+        <div class="cal-title" id="cal-title"></div>
+        <button class="cal-nav" onclick="calNav(1)">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <div class="card" id="section-time" style="display:none;">
+      <div class="card-title">🕐 시간 선택 <span style="font-size:13px;font-weight:400;color:var(--gray);" id="selected-date-label"></span></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div> 선택 가능</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#eee;"></div> 예약 불가</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent);"></div> 내 예약</div>
+      </div>
+      <div class="time-grid" id="time-grid"></div>
+    </div>
+
+    <div class="card" id="section-bay" style="display:none;">
+      <div class="card-title">🏌️ 타석 선택 <span style="font-size:13px;font-weight:400;color:var(--gray);" id="selected-time-label"></span></div>
+      <div class="bay-grid" id="bay-grid"></div>
+    </div>
+
+    <div class="card" id="section-confirm" style="display:none;">
+      <div class="card-title">✅ 예약 확인</div>
+      <div id="confirm-info" style="margin-bottom:16px;"></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-outline btn-full" onclick="resetReservation()">다시 선택</button>
+        <button class="btn btn-primary btn-full" id="confirm-btn" onclick="confirmReservation()">예약 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 예약현황 -->
+  <div class="page" id="page-status">
+    <div class="card">
+      <div class="card-title">📊 예약 현황</div>
+      <div class="cal-header">
+        <button class="cal-nav" onclick="statusCalNav(-1)">‹</button>
+        <div class="cal-title" id="status-cal-title"></div>
+        <button class="cal-nav" onclick="statusCalNav(1)">›</button>
+      </div>
+      <div class="cal-grid" id="status-cal-grid"></div>
+    </div>
+    <div class="card" id="status-detail-card" style="display:none;">
+      <div class="card-title">⏱️ 시간대별 현황 <span style="font-size:13px;font-weight:400;color:var(--gray);" id="status-date-label"></span></div>
+      <div style="overflow-x:auto;">
+        <table class="status-table" id="status-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 내 예약 -->
+  <div class="page" id="page-my">
+    <div class="card">
+      <div class="card-title">📋 내 예약 목록</div>
+      <div id="my-reservations"></div>
+    </div>
+  </div>
+
+  <!-- 공지사항 -->
+  <div class="page" id="page-notice">
+    <div class="card">
+      <div class="card-title">📢 공지사항</div>
+      <div id="notice-list"></div>
+    </div>
+  </div>
+
+  <!-- 관리자 -->
+  <div class="page" id="page-admin">
+    <div class="card">
+      <div class="card-title">👑 전체 예약 관리 <span class="admin-badge">ADMIN</span></div>
+      <div class="form-group">
+        <label>날짜 선택</label>
+        <input type="date" class="form-control" id="admin-date" oninput="renderAdminTable()" />
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="status-table" id="admin-table"></table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📢 공지사항 관리</div>
+      <div class="form-group">
+        <label>제목</label>
+        <input type="text" class="form-control" id="notice-title-input" placeholder="공지 제목" />
+      </div>
+      <div class="form-group">
+        <label>내용</label>
+        <textarea class="form-control" id="notice-body-input" placeholder="공지 내용" rows="3"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="addNotice()">공지 등록</button>
+      <div id="admin-notice-list" style="margin-top:16px;"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">👥 회원 관리</div>
+      <div id="admin-user-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 취소 모달 -->
+<div class="modal-backdrop" id="cancel-modal">
+  <div class="modal">
+    <div class="modal-title">예약 취소</div>
+    <div class="modal-body" id="cancel-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('cancel-modal')">닫기</button>
+      <button class="btn btn-danger" id="cancel-confirm-btn">취소 확정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast"></div>
+
+<script>
+// =====================================================================
+//  상수
+// =====================================================================
+const BAYS  = ['1번 타석'];
+const HOURS = [6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22];
+const DONGS = [101,102,103,104,105,106,107,108,109,110];
+
+function getAllHos() {
+  const list = [];
+  for (let floor = 1; floor <= 26; floor++)
+    for (let unit = 1; unit <= 4; unit++)
+      list.push(String(floor).padStart(2,'0') + String(unit).padStart(2,'0'));
+  return list;
+}
+
+// =====================================================================
+//  로컬 테스트 모드 (PHP 서버 없이 브라우저에서 바로 실행)
+//  file:// 프로토콜이거나 API 연결 실패 시 자동으로 localStorage 사용
+// =====================================================================
+const IS_LOCAL = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const LS = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem('sgr_' + k)) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem('sgr_' + k, JSON.stringify(v)); } catch(_) {} }
+};
+const DEFAULT_PW = '0000';
+const ADMIN_USER_ID = '101-0101';
+const ADMIN_PW = 'admin';
+
+// localStorage 기반 API 구현 (로컬 테스트용)
+const localAPI = {
+  'auth.php': {
+    POST: (data) => {
+      const { action, dong, ho, pw, user_id, new_pw, current_pw } = data;
+      if (action === 'login') {
+        const userId = `${dong}-${ho}`;
+        const isAdmin = userId === ADMIN_USER_ID && pw === ADMIN_PW;
+        if (!isAdmin) {
+          const expected = LS.get('pw_' + userId, DEFAULT_PW);
+          if (pw !== expected) throw new Error('비밀번호가 올바르지 않습니다.');
+        }
+        const user = { id: userId, dong: Number(dong), ho, isAdmin };
+        localAPI._session = user;
+        return { ok: true, user };
+      }
+      if (action === 'logout') { localAPI._session = null; return { ok: true }; }
+      if (action === 'change_pw') {
+        const user = localAPI._session;
+        if (!user) throw new Error('로그인이 필요합니다.');
+        const expected = LS.get('pw_' + user.id, DEFAULT_PW);
+        if (current_pw !== expected) throw new Error('현재 비밀번호가 올바르지 않습니다.');
+        if ((new_pw || '').length < 4) throw new Error('비밀번호는 4자리 이상이어야 합니다.');
+        LS.set('pw_' + user.id, new_pw);
+        return { ok: true };
+      }
+      if (action === 'reset_pw') {
+        localStorage.removeItem('sgr_pw_' + user_id);
+        return { ok: true };
+      }
+      throw new Error('알 수 없는 action');
+    }
+  },
+  'reservations.php': {
+    GET: () => LS.get('reservations', []),
+    POST: (data) => {
+      const user = localAPI._session;
+      if (!user) throw new Error('로그인이 필요합니다.');
+      const all = LS.get('reservations', []);
+      const { date, hour, bay } = data;
+      if (all.some(r => r.date === date && r.hour === hour && r.bay === bay && r.status !== 'cancelled'))
+        throw new Error('이미 예약된 타석입니다.');
+      if (all.filter(r => r.user_id === user.id && r.date === date && r.status !== 'cancelled').length >= 2)
+        throw new Error('하루 최대 2회 예약 가능합니다.');
+      const newRes = { id: Date.now().toString(), user_id: user.id, dong: user.dong, ho: user.ho,
+        date, hour, bay, status: 'active', created_at: new Date().toISOString() };
+      all.push(newRes);
+      LS.set('reservations', all);
+      return { ok: true, id: newRes.id };
+    },
+    PUT: (data) => {
+      const all = LS.get('reservations', []);
+      const r = all.find(r => r.id === data.id);
+      if (!r) throw new Error('예약을 찾을 수 없습니다.');
+      r.status = 'cancelled';
+      LS.set('reservations', all);
+      return { ok: true };
+    }
+  },
+  'notices.php': {
+    GET: () => LS.get('notices', [
+      { id: '1', title: '스크린골프장 이용 안내',
+        body: '이용 시간: 오전 6시 ~ 오후 10시\n1인 하루 최대 2회 예약 가능\n이용 후 반드시 정리 정돈 부탁드립니다.',
+        date: new Date().toISOString().slice(0,10) },
+      { id: '2', title: '복수센트럴자이 입주민 전용',
+        body: '본 예약 시스템은 복수센트럴자이아파트 입주민 전용입니다.\n최초 비밀번호는 0000입니다.',
+        date: new Date().toISOString().slice(0,10) }
+    ]),
+    POST: (data) => {
+      const all = LS.get('notices', []);
+      const n = { id: Date.now().toString(), title: data.title, body: data.body,
+        date: new Date().toISOString().slice(0,10) };
+      all.unshift(n);
+      LS.set('notices', all);
+      return { ok: true, id: n.id };
+    },
+    DELETE: (data) => {
+      LS.set('notices', LS.get('notices', []).filter(n => n.id !== data.id));
+      return { ok: true };
+    }
+  },
+  _session: null
+};
+
+// =====================================================================
+//  API 헬퍼 — 로컬이면 localAPI, 서버면 fetch
+// =====================================================================
+async function api(endpoint, method = 'GET', data = null) {
+  if (IS_LOCAL) {
+    const handler = localAPI[endpoint]?.[method];
+    if (!handler) throw new Error('지원하지 않는 API');
+    return handler(data || {});
+  }
+  const opts = { method, credentials: 'same-origin', headers: {} };
+  if (data) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(data);
+  }
+  const res = await fetch('api/' + endpoint, opts);
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || '서버 오류가 발생했습니다.');
+  return json;
+}
+
+// =====================================================================
+//  캐시
+// =====================================================================
+let reservationsCache = [];
+let noticesCache      = [];
+
+function getReservations() { return reservationsCache; }
+function getNotices()      { return noticesCache; }
+
+async function reloadReservations() {
+  reservationsCache = await api('reservations.php');
+}
+async function reloadNotices() {
+  noticesCache = await api('notices.php');
+}
+
+// =====================================================================
+//  로딩
+// =====================================================================
+function showLoading() { document.getElementById('loading-overlay').classList.add('show'); }
+function hideLoading() { document.getElementById('loading-overlay').classList.remove('show'); }
+
+// =====================================================================
+//  로그인 / 로그아웃
+// =====================================================================
+let currentUser = null;
+
+function initDongHoSelect() {
+  const dongSel = document.getElementById('login-dong');
+  const hoSel   = document.getElementById('login-ho');
+
+  dongSel.innerHTML = '<option value="">동 선택</option>' +
+    DONGS.map(d => `<option value="${d}">${d}동</option>`).join('');
+
+  dongSel.addEventListener('change', function() {
+    if (!this.value) {
+      hoSel.innerHTML = '<option value="">동을 먼저 선택</option>';
+      hoSel.disabled = true;
+      return;
+    }
+    hoSel.innerHTML = '<option value="">호수 선택</option>' +
+      getAllHos().map(h => `<option value="${h}">${parseInt(h)}호</option>`).join('');
+    hoSel.disabled = false;
+    hoSel.focus();
+  });
+
+  document.getElementById('login-pw').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+}
+
+async function doLogin() {
+  const dong = document.getElementById('login-dong').value;
+  const ho   = document.getElementById('login-ho').value;
+  const pw   = document.getElementById('login-pw').value;
+  const err  = document.getElementById('login-error');
+  const btn  = document.getElementById('login-btn');
+
+  if (!dong) { showErr(err, '동을 선택해주세요.'); return; }
+  if (!ho)   { showErr(err, '호수를 선택해주세요.'); return; }
+  if (!pw)   { showErr(err, '비밀번호를 입력해주세요.'); return; }
+
+  err.style.display = 'none';
+  btn.disabled = true; btn.textContent = '로그인 중...';
+
+  try {
+    const result = await api('auth.php', 'POST', { action: 'login', dong, ho, pw });
+    currentUser = result.user;
+
+    document.getElementById('login-page').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('nav-user').textContent = `${dong}동 ${parseInt(ho)}호`;
+    if (currentUser.isAdmin) document.getElementById('admin-tab').style.display = '';
+
+    await initApp();
+  } catch(e) {
+    showErr(err, e.message || '로그인 중 오류가 발생했습니다.');
+  }
+
+  btn.disabled = false; btn.textContent = '로그인';
+}
+
+async function doLogout() {
+  try { await api('auth.php', 'POST', { action: 'logout' }); } catch(_) {}
+  currentUser = null;
+  reservationsCache = []; noticesCache = [];
+  const hoSel = document.getElementById('login-ho');
+  document.getElementById('login-dong').value = '';
+  document.getElementById('login-pw').value = '';
+  hoSel.innerHTML = '<option value="">동을 먼저 선택</option>';
+  hoSel.disabled = true;
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('admin-tab').style.display = 'none';
+}
+
+function showErr(el, msg) { el.textContent = msg; el.style.display = 'block'; }
+
+// =====================================================================
+//  앱 초기화
+// =====================================================================
+let calYear, calMonth;
+let selectedDate = null, selectedHour = null, selectedBay = null;
+let statusCalYear, statusCalMonth, statusSelectedDate = null;
+let currentTabName = 'reserve';
+
+async function initApp() {
+  showLoading();
+  const now = new Date();
+  calYear = now.getFullYear(); calMonth = now.getMonth();
+  statusCalYear = now.getFullYear(); statusCalMonth = now.getMonth();
+
+  try {
+    await Promise.all([reloadReservations(), reloadNotices()]);
+  } catch(e) {
+    console.error('데이터 로드 오류:', e);
+  }
+
+  if (currentUser.isAdmin) {
+    document.getElementById('admin-date').value = now.toISOString().slice(0,10);
+  }
+
+  hideLoading();
+  showTab('reserve');
+}
+
+// =====================================================================
+//  탭
+// =====================================================================
+function showTab(tab) {
+  currentTabName = tab;
+  const tabNames = ['reserve','status','my','notice','admin'];
+  document.querySelectorAll('.tab').forEach((t,i) =>
+    t.classList.toggle('active', tabNames[i] === tab));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+
+  if (tab === 'my')     { reloadReservations().then(renderMyReservations); }
+  if (tab === 'status') { reloadReservations().then(renderStatusCal); }
+  if (tab === 'notice') { reloadNotices().then(renderNotices); }
+  if (tab === 'admin' && currentUser.isAdmin) {
+    reloadReservations().then(() => { renderAdminTable(); renderAdminUsers(); });
+    reloadNotices().then(renderAdminNotices);
+  }
+}
+
+// =====================================================================
+//  달력
+// =====================================================================
+function calNav(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0)  { calMonth = 11; calYear--; }
+  renderCal();
+}
+
+function statusCalNav(dir) {
+  statusCalMonth += dir;
+  if (statusCalMonth > 11) { statusCalMonth = 0; statusCalYear++; }
+  if (statusCalMonth < 0)  { statusCalMonth = 11; statusCalYear--; }
+  renderStatusCal();
+}
+
+function renderCal() {
+  const grid = document.getElementById('cal-grid');
+  document.getElementById('cal-title').textContent = `${calYear}년 ${calMonth+1}월`;
+  const reservations = getReservations();
+  const totalSlots = HOURS.length * BAYS.length;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const days  = new Date(calYear, calMonth+1, 0).getDate();
+
+  let html = ['일','월','화','수','목','금','토'].map(d =>
+    `<div class="cal-day-label">${d}</div>`).join('');
+  html += '<div class="cal-cell empty"></div>'.repeat(first);
+
+  for (let d = 1; d <= days; d++) {
+    const date    = new Date(calYear, calMonth, d);
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isPast  = date < today;
+    const isSun   = date.getDay() === 0;
+    const isSat   = date.getDay() === 6;
+    const isToday = date.getTime() === today.getTime();
+    const dayRes  = reservations.filter(r => r.date === dateStr && r.status !== 'cancelled');
+    const isFull  = dayRes.length >= totalSlots;
+    const hasRes  = dayRes.length > 0;
+    let cls = 'cal-cell';
+    if (isPast)   cls += ' disabled';
+    if (isSun)    cls += ' sun';
+    if (isSat)    cls += ' sat';
+    if (isToday)  cls += ' today';
+    if (dateStr === selectedDate) cls += ' selected';
+    if (hasRes && !isFull) cls += ' has-reservation';
+    if (isFull)   cls += ' full has-reservation';
+    const click = isPast ? '' : `onclick="selectDate('${dateStr}')"`;
+    html += `<div class="${cls}" ${click}>${d}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function selectDate(dateStr) {
+  selectedDate = dateStr; selectedHour = null; selectedBay = null;
+  renderCal();
+  const [y,m,d] = dateStr.split('-');
+  const dow = ['일','월','화','수','목','금','토'][new Date(dateStr).getDay()];
+  document.getElementById('selected-date-label').textContent = `${y}년 ${m}월 ${d}일 (${dow})`;
+  document.getElementById('section-time').style.display = '';
+  document.getElementById('section-bay').style.display = 'none';
+  document.getElementById('section-confirm').style.display = 'none';
+  renderTimeGrid();
+  updateSteps(2);
+  document.getElementById('section-time').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function renderTimeGrid() {
+  const reservations = getReservations();
+  const now = new Date();
+  let html = '';
+  HOURS.forEach(h => {
+    const slotRes  = reservations.filter(r => r.date === selectedDate && r.hour === h && r.status !== 'cancelled');
+    const allTaken = slotRes.length >= BAYS.length;
+    const isMySlot = slotRes.some(r => r.user_id === currentUser.id);
+    const isPast   = new Date(selectedDate + 'T' + String(h).padStart(2,'0') + ':00') <= now;
+    let cls = 'time-slot';
+    if (isMySlot)       cls += ' my-reservation';
+    else if (allTaken)  cls += ' taken';
+    else if (isPast)    cls += ' past';
+    else if (selectedHour === h) cls += ' selected';
+    const label = isMySlot ? '내 예약' : allTaken ? '마감' : isPast ? '지남' : `${BAYS.length - slotRes.length}석 가능`;
+    const click = (!allTaken && !isPast && !isMySlot) ? `onclick="selectHour(${h})"` : '';
+    html += `<div class="${cls}" ${click}>${String(h).padStart(2,'0')}:00<small>${label}</small></div>`;
+  });
+  document.getElementById('time-grid').innerHTML = html;
+}
+
+function selectHour(h) {
+  selectedHour = h; selectedBay = null;
+  renderTimeGrid();
+  document.getElementById('section-confirm').style.display = 'none';
+  document.getElementById('selected-time-label').textContent = `${String(h).padStart(2,'0')}:00`;
+  if (BAYS.length === 1) {
+    document.getElementById('section-bay').style.display = 'none';
+    selectBay(0);
+  } else {
+    document.getElementById('section-bay').style.display = '';
+    renderBayGrid();
+    updateSteps(3);
+    document.getElementById('section-bay').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+}
+
+function renderBayGrid() {
+  const reservations = getReservations();
+  let html = '';
+  BAYS.forEach((bay, idx) => {
+    const taken = reservations.some(r =>
+      r.date === selectedDate && r.hour === selectedHour && r.bay === idx && r.status !== 'cancelled');
+    let cls = 'bay-card';
+    if (taken) cls += ' taken';
+    else if (selectedBay === idx) cls += ' selected';
+    const click = taken ? '' : `onclick="selectBay(${idx})"`;
+    html += `<div class="${cls}" ${click}>
+      <div class="bay-icon">🏌️</div>
+      <div class="bay-name">${bay}</div>
+      <div class="bay-status">${taken ? '예약됨' : '예약 가능'}</div>
+    </div>`;
+  });
+  document.getElementById('bay-grid').innerHTML = html;
+}
+
+function selectBay(idx) {
+  selectedBay = idx;
+  renderBayGrid();
+  showConfirm();
+  updateSteps(4);
+  document.getElementById('section-confirm').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function showConfirm() {
+  document.getElementById('section-confirm').style.display = '';
+  const [y,m,d] = selectedDate.split('-');
+  const bayLine = BAYS.length > 1 ? `<div>🏌️ <b>타석:</b> ${BAYS[selectedBay]}</div>` : '';
+  document.getElementById('confirm-info').innerHTML = `
+    <div style="background:var(--green-pale);border-radius:10px;padding:16px;line-height:2;">
+      <div>📅 <b>날짜:</b> ${y}년 ${m}월 ${d}일</div>
+      <div>🕐 <b>시간:</b> ${String(selectedHour).padStart(2,'0')}:00 ~ ${String(selectedHour+1).padStart(2,'0')}:00</div>
+      ${bayLine}
+      <div>👤 <b>예약자:</b> ${currentUser.dong}동 ${parseInt(currentUser.ho)}호</div>
+    </div>`;
+}
+
+async function confirmReservation() {
+  const btn = document.getElementById('confirm-btn');
+  btn.disabled = true; btn.textContent = '처리 중...';
+  try {
+    await api('reservations.php', 'POST', {
+      date: selectedDate, hour: selectedHour, bay: selectedBay
+    });
+    await reloadReservations();
+    showToast('✅ 예약이 완료되었습니다!');
+    resetReservation();
+  } catch(e) {
+    showToast(e.message || '예약 저장 중 오류가 발생했습니다.');
+  }
+  btn.disabled = false; btn.textContent = '예약 완료';
+}
+
+function resetReservation() {
+  selectedDate = null; selectedHour = null; selectedBay = null;
+  document.getElementById('section-time').style.display = 'none';
+  document.getElementById('section-bay').style.display = 'none';
+  document.getElementById('section-confirm').style.display = 'none';
+  renderCal();
+  updateSteps(1);
+}
+
+function updateSteps(active) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('step' + i);
+    el.classList.remove('active','done');
+    if (i < active) el.classList.add('done');
+    else if (i === active) el.classList.add('active');
+  }
+  for (let i = 1; i <= 3; i++)
+    document.getElementById('line' + i).classList.toggle('done', i < active);
+}
+
+// =====================================================================
+//  예약현황
+// =====================================================================
+function renderStatusCal() {
+  const grid = document.getElementById('status-cal-grid');
+  document.getElementById('status-cal-title').textContent = `${statusCalYear}년 ${statusCalMonth+1}월`;
+  const reservations = getReservations();
+  const totalSlots = HOURS.length * BAYS.length;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const first = new Date(statusCalYear, statusCalMonth, 1).getDay();
+  const days  = new Date(statusCalYear, statusCalMonth+1, 0).getDate();
+
+  let html = ['일','월','화','수','목','금','토'].map(d =>
+    `<div class="cal-day-label">${d}</div>`).join('');
+  html += '<div class="cal-cell empty"></div>'.repeat(first);
+
+  for (let d = 1; d <= days; d++) {
+    const date    = new Date(statusCalYear, statusCalMonth, d);
+    const dateStr = `${statusCalYear}-${String(statusCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isSun   = date.getDay() === 0, isSat = date.getDay() === 6;
+    const isToday = date.getTime() === today.getTime();
+    const dayRes  = reservations.filter(r => r.date === dateStr && r.status !== 'cancelled');
+    const isFull  = dayRes.length >= totalSlots;
+    let cls = 'cal-cell';
+    if (isSun) cls += ' sun'; if (isSat) cls += ' sat'; if (isToday) cls += ' today';
+    if (dateStr === statusSelectedDate) cls += ' selected';
+    if (dayRes.length > 0 && !isFull) cls += ' has-reservation';
+    if (isFull) cls += ' full has-reservation';
+    html += `<div class="${cls}" onclick="selectStatusDate('${dateStr}')">${d}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function selectStatusDate(dateStr) {
+  statusSelectedDate = dateStr;
+  renderStatusCal();
+  const [y,m,d] = dateStr.split('-');
+  document.getElementById('status-date-label').textContent = `${y}년 ${m}월 ${d}일`;
+  renderStatusTable(dateStr);
+  document.getElementById('status-detail-card').style.display = '';
+}
+
+function renderStatusTable(dateStr) {
+  const reservations = getReservations();
+  let html = '<thead><tr><th>시간</th>' + BAYS.map(b => `<th>${b}</th>`).join('') + '</tr></thead><tbody>';
+  HOURS.forEach(h => {
+    html += `<tr><td><b>${String(h).padStart(2,'0')}:00</b></td>`;
+    BAYS.forEach((_, idx) => {
+      const res = reservations.find(r =>
+        r.date === dateStr && r.hour === h && r.bay === idx && r.status !== 'cancelled');
+      if (res) {
+        const isMe = res.user_id === currentUser.id;
+        html += `<td><span class="${isMe ? 'cell-mine' : 'cell-taken'}">${res.dong}동 ${parseInt(res.ho)}호${isMe ? ' (나)' : ''}</span></td>`;
+      } else {
+        html += `<td><span class="cell-free">-</span></td>`;
+      }
+    });
+    html += '</tr>';
+  });
+  document.getElementById('status-table').innerHTML = html + '</tbody>';
+}
+
+// =====================================================================
+//  내 예약
+// =====================================================================
+function renderMyReservations() {
+  const all = getReservations().filter(r => r.user_id === currentUser.id);
+  const el  = document.getElementById('my-reservations');
+  if (!all.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>예약 내역이 없습니다.</p></div>';
+    return;
+  }
+  const now = new Date();
+  const sorted = [...all].sort((a,b) => {
+    const da  = new Date(a.date + 'T' + String(a.hour).padStart(2,'0') + ':00');
+    const db2 = new Date(b.date + 'T' + String(b.hour).padStart(2,'0') + ':00');
+    return db2 - da;
+  });
+  el.innerHTML = sorted.map(r => {
+    const resDate     = new Date(r.date + 'T' + String(r.hour).padStart(2,'0') + ':00');
+    const isPast      = resDate < now;
+    const isCancelled = r.status === 'cancelled';
+    const badge       = isCancelled ? '<span class="badge badge-red">취소됨</span>'
+                      : isPast      ? '<span class="badge badge-gray">완료</span>'
+                      :               '<span class="badge badge-green">예약중</span>';
+    const cancelBtn   = (!isCancelled && !isPast)
+      ? `<button class="btn btn-danger btn-sm" onclick="openCancelModal('${r.id}')">취소</button>` : '';
+    const [y,m,d] = r.date.split('-');
+    const bayInfo = BAYS.length > 1 ? ` · ${BAYS[r.bay]}` : '';
+    return `<div class="res-item">
+      <div class="res-info">
+        <div class="res-date">${y}년 ${m}월 ${d}일 ${String(r.hour).padStart(2,'0')}:00 ~ ${String(r.hour+1).padStart(2,'0')}:00</div>
+        <div class="res-detail">${bayInfo} ${badge}</div>
+      </div>
+      ${cancelBtn}
+    </div>`;
+  }).join('');
+}
+
+function openCancelModal(id) {
+  const res = getReservations().find(r => r.id === id);
+  if (!res) return;
+  const [y,m,d] = res.date.split('-');
+  document.getElementById('cancel-modal-body').innerHTML =
+    `<b>${y}년 ${m}월 ${d}일</b><br>
+     ${String(res.hour).padStart(2,'0')}:00 ~ ${String(res.hour+1).padStart(2,'0')}:00<br>
+     ${BAYS[res.bay]}<br><br>위 예약을 취소하시겠습니까?`;
+  document.getElementById('cancel-confirm-btn').onclick = () => doCancelReservation(id);
+  document.getElementById('cancel-modal').classList.add('open');
+}
+
+async function doCancelReservation(id) {
+  try {
+    await api('reservations.php', 'PUT', { id, status: 'cancelled' });
+    await reloadReservations();
+    closeModal('cancel-modal');
+    renderMyReservations();
+    showToast('예약이 취소되었습니다.');
+  } catch(e) {
+    showToast(e.message || '취소 중 오류가 발생했습니다.');
+  }
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// =====================================================================
+//  공지사항
+// =====================================================================
+function renderNotices() {
+  const el = document.getElementById('notice-list');
+  if (!noticesCache.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📢</div><p>공지사항이 없습니다.</p></div>';
+    return;
+  }
+  el.innerHTML = noticesCache.map(n => `
+    <div class="notice-item">
+      <div class="notice-title">${n.title}</div>
+      <div class="notice-body">${n.body.replace(/\n/g,'<br>')}</div>
+      <div class="notice-date">${n.date}</div>
+    </div>`).join('');
+}
+
+// =====================================================================
+//  관리자
+// =====================================================================
+function renderAdminTable() {
+  const dateStr = document.getElementById('admin-date').value;
+  if (!dateStr) return;
+  const reservations = getReservations();
+  let html = '<thead><tr><th>시간</th>' + BAYS.map(b => `<th>${b}</th>`).join('') + '</tr></thead><tbody>';
+  HOURS.forEach(h => {
+    html += `<tr><td><b>${String(h).padStart(2,'0')}:00</b></td>`;
+    BAYS.forEach((_, idx) => {
+      const res = reservations.find(r =>
+        r.date === dateStr && r.hour === h && r.bay === idx && r.status !== 'cancelled');
+      if (res) {
+        html += `<td><span class="cell-taken">${res.dong}동 ${parseInt(res.ho)}호</span>
+          <button class="btn btn-danger btn-sm" style="font-size:11px;padding:2px 8px;margin-left:4px;"
+            onclick="adminCancelRes('${res.id}')">취소</button></td>`;
+      } else {
+        html += `<td><span class="cell-free">-</span></td>`;
+      }
+    });
+    html += '</tr>';
+  });
+  document.getElementById('admin-table').innerHTML = html + '</tbody>';
+}
+
+async function adminCancelRes(id) {
+  if (!confirm('이 예약을 취소하시겠습니까?')) return;
+  try {
+    await api('reservations.php', 'PUT', { id, status: 'cancelled' });
+    await reloadReservations();
+    renderAdminTable();
+    renderAdminUsers();
+    showToast('예약이 취소되었습니다.');
+  } catch(e) { showToast(e.message || '오류가 발생했습니다.'); }
+}
+
+async function addNotice() {
+  const title = document.getElementById('notice-title-input').value.trim();
+  const body  = document.getElementById('notice-body-input').value.trim();
+  if (!title || !body) { showToast('제목과 내용을 입력해주세요.'); return; }
+  try {
+    await api('notices.php', 'POST', { title, body });
+    await reloadNotices();
+    document.getElementById('notice-title-input').value = '';
+    document.getElementById('notice-body-input').value = '';
+    showToast('공지사항이 등록되었습니다.');
+    renderAdminNotices();
+  } catch(e) { showToast(e.message || '오류가 발생했습니다.'); }
+}
+
+function renderAdminNotices() {
+  const el = document.getElementById('admin-notice-list');
+  el.innerHTML = noticesCache.length
+    ? noticesCache.map(n => `
+        <div class="res-item">
+          <div class="res-info">
+            <div class="res-date">${n.title}</div>
+            <div class="res-detail">${n.date}</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteNotice('${n.id}')">삭제</button>
+        </div>`).join('')
+    : '<p style="color:var(--gray);font-size:13px;">등록된 공지가 없습니다.</p>';
+}
+
+async function deleteNotice(id) {
+  try {
+    await api('notices.php', 'DELETE', { id });
+    await reloadNotices();
+    renderAdminNotices();
+    showToast('공지가 삭제되었습니다.');
+  } catch(e) { showToast(e.message || '오류가 발생했습니다.'); }
+}
+
+function renderAdminUsers() {
+  const reservations = getReservations();
+  const userMap = {};
+  reservations.forEach(r => {
+    if (r.status !== 'cancelled') {
+      if (!userMap[r.user_id]) userMap[r.user_id] = { dong: r.dong, ho: r.ho, count: 0 };
+      userMap[r.user_id].count++;
+    }
+  });
+  const entries = Object.entries(userMap);
+  const el = document.getElementById('admin-user-list');
+  if (!entries.length) {
+    el.innerHTML = '<p style="color:var(--gray);font-size:13px;">예약 내역이 있는 입주민이 없습니다.</p>';
+    return;
+  }
+  el.innerHTML = `<table class="status-table">
+    <thead><tr><th>동/호</th><th>예약 수</th><th>비밀번호 초기화</th></tr></thead>
+    <tbody>${entries.map(([id, u]) => `
+      <tr>
+        <td>${u.dong}동 ${parseInt(u.ho)}호</td>
+        <td>${u.count}건</td>
+        <td><button class="btn btn-outline btn-sm" onclick="resetPw('${id}')">초기화</button></td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+async function resetPw(userId) {
+  try {
+    await api('auth.php', 'POST', { action: 'reset_pw', user_id: userId });
+    showToast('비밀번호가 0000으로 초기화되었습니다.');
+  } catch(e) { showToast(e.message || '오류가 발생했습니다.'); }
+}
+
+// =====================================================================
+//  토스트
+// =====================================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// =====================================================================
+//  초기화
+// =====================================================================
+initDongHoSelect();
+if (BAYS.length === 1) {
+  document.getElementById('step3').style.display = 'none';
+  document.getElementById('line2').style.display = 'none';
+}
+updateSteps(1);
+document.querySelectorAll('.modal-backdrop').forEach(m =>
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+</script>
+</body>
+</html>
