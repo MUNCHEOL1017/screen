@@ -963,8 +963,9 @@ async function confirmReservation() {
 }
 
 function resetReservation() {
-  selectedDate = null; selectedHour = null; selectedBay = null;
+  selectedDate = null; selectedHour = null; selectedBay = null; selectedDuration = 1;
   document.getElementById('section-time').style.display = 'none';
+  document.getElementById('section-duration').style.display = 'none';
   document.getElementById('section-bay').style.display = 'none';
   document.getElementById('section-confirm').style.display = 'none';
   renderCal();
