@@ -709,7 +709,7 @@ function showErr(el, msg) { el.textContent = msg; el.style.display = 'block'; }
 //  앱 초기화
 // =====================================================================
 let calYear, calMonth;
-let selectedDate = null, selectedHour = null, selectedBay = null;
+let selectedDate = null, selectedHour = null, selectedBay = null, selectedDuration = 1;
 let statusCalYear, statusCalMonth, statusSelectedDate = null;
 let currentTabName = 'reserve';
 
@@ -844,17 +844,57 @@ function renderTimeGrid() {
 }
 
 function selectHour(h) {
-  selectedHour = h; selectedBay = null;
+  selectedHour = h; selectedBay = null; selectedDuration = 1;
   renderTimeGrid();
   document.getElementById('section-confirm').style.display = 'none';
-  document.getElementById('selected-time-label').textContent = `${String(h).padStart(2,'0')}:00`;
+  document.getElementById('section-bay').style.display = 'none';
+
+  // 다음 시간 슬롯 가용 여부 확인 → 2시간 버튼 활성/비활성
+  const reservations = getReservations();
+  const now = new Date();
+  const nextH = h + 1;
+  const nextExists = HOURS.includes(nextH);
+  const nextPast = nextExists && new Date(selectedDate + 'T' + String(nextH).padStart(2,'0') + ':00') <= now;
+  // 모든 타석에서 h+1이 이미 예약됐으면 2시간 불가
+  const nextAllTaken = nextExists && BAYS.every((_, idx) =>
+    reservations.some(r => r.date === selectedDate && r.hour === nextH && r.bay === idx && r.status !== 'cancelled')
+  );
+  const dur2Available = nextExists && !nextPast && !nextAllTaken;
+
+  const dur1Btn = document.getElementById('dur-1');
+  const dur2Btn = document.getElementById('dur-2');
+  dur1Btn.className = 'dur-btn selected';
+  dur2Btn.className = 'dur-btn' + (dur2Available ? '' : ' disabled');
+  dur2Btn.onclick = dur2Available ? () => selectDuration(2) : null;
+
+  const hStr = `${String(h).padStart(2,'0')}:00`;
+  document.getElementById('selected-time-label').textContent = hStr;
+  document.getElementById('section-duration').style.display = '';
+  updateSteps(3);
+  document.getElementById('section-duration').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function selectDuration(d) {
+  selectedDuration = d; selectedBay = null;
+  document.getElementById('dur-1').className = 'dur-btn' + (d === 1 ? ' selected' : '');
+  const dur2Btn = document.getElementById('dur-2');
+  if (!dur2Btn.classList.contains('disabled')) {
+    dur2Btn.className = 'dur-btn' + (d === 2 ? ' selected' : '');
+  }
+  document.getElementById('section-confirm').style.display = 'none';
+
+  const h = selectedHour;
+  const endH = h + d;
+  const timeLabel = `${String(h).padStart(2,'0')}:00 ~ ${String(endH).padStart(2,'0')}:00`;
+  document.getElementById('selected-time-label').textContent = timeLabel;
+
   if (BAYS.length === 1) {
     document.getElementById('section-bay').style.display = 'none';
     selectBay(0);
   } else {
     document.getElementById('section-bay').style.display = '';
+    document.getElementById('selected-bay-label').textContent = timeLabel;
     renderBayGrid();
-    updateSteps(3);
     document.getElementById('section-bay').scrollIntoView({behavior:'smooth', block:'nearest'});
   }
 }
@@ -863,8 +903,10 @@ function renderBayGrid() {
   const reservations = getReservations();
   let html = '';
   BAYS.forEach((bay, idx) => {
-    const taken = reservations.some(r =>
-      r.date === selectedDate && r.hour === selectedHour && r.bay === idx && r.status !== 'cancelled');
+    // 2시간이면 첫째·둘째 시간 모두 빈자리여야 함
+    const hours = selectedDuration === 2 ? [selectedHour, selectedHour + 1] : [selectedHour];
+    const taken = hours.some(h =>
+      reservations.some(r => r.date === selectedDate && r.hour === h && r.bay === idx && r.status !== 'cancelled'));
     let cls = 'bay-card';
     if (taken) cls += ' taken';
     else if (selectedBay === idx) cls += ' selected';
@@ -889,14 +931,18 @@ function selectBay(idx) {
 function showConfirm() {
   document.getElementById('section-confirm').style.display = '';
   const [y,m,d] = selectedDate.split('-');
+  const endH = selectedHour + selectedDuration;
   const bayLine = BAYS.length > 1 ? `<div>🏌️ <b>타석:</b> ${BAYS[selectedBay]}</div>` : '';
+  const durBadge = selectedDuration === 2
+    ? `<span style="background:var(--accent);color:#fff;border-radius:12px;padding:1px 8px;font-size:12px;margin-left:6px;">2시간</span>` : '';
   document.getElementById('confirm-info').innerHTML = `
     <div style="background:var(--green-pale);border-radius:10px;padding:16px;line-height:2;">
       <div>📅 <b>날짜:</b> ${y}년 ${m}월 ${d}일</div>
-      <div>🕐 <b>시간:</b> ${String(selectedHour).padStart(2,'0')}:00 ~ ${String(selectedHour+1).padStart(2,'0')}:00</div>
+      <div>🕐 <b>시간:</b> ${String(selectedHour).padStart(2,'0')}:00 ~ ${String(endH).padStart(2,'0')}:00${durBadge}</div>
       ${bayLine}
       <div>👤 <b>예약자:</b> ${currentUser.dong}동 ${parseInt(currentUser.ho)}호</div>
     </div>`;
+  document.getElementById('section-confirm').scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
 async function confirmReservation() {
