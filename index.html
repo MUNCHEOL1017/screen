@@ -950,10 +950,11 @@ async function confirmReservation() {
   btn.disabled = true; btn.textContent = '처리 중...';
   try {
     await api('reservations.php', 'POST', {
-      date: selectedDate, hour: selectedHour, bay: selectedBay
+      date: selectedDate, hour: selectedHour, bay: selectedBay, duration: selectedDuration
     });
     await reloadReservations();
-    showToast('✅ 예약이 완료되었습니다!');
+    const msg = selectedDuration === 2 ? '✅ 2시간 예약이 완료되었습니다!' : '✅ 예약이 완료되었습니다!';
+    showToast(msg);
     resetReservation();
   } catch(e) {
     showToast(e.message || '예약 저장 중 오류가 발생했습니다.');
