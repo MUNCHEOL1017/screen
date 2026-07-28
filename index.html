@@ -530,16 +530,33 @@ const localAPI = {
       const user = localAPI._session;
       if (!user) throw new Error('로그인이 필요합니다.');
       const all = LS.get('reservations', []);
-      const { date, hour, bay } = data;
-      if (all.some(r => r.date === date && r.hour === hour && r.bay === bay && r.status !== 'cancelled'))
-        throw new Error('이미 예약된 타석입니다.');
-      if (all.filter(r => r.user_id === user.id && r.date === date && r.status !== 'cancelled').length >= 2)
-        throw new Error('하루 최대 2회 예약 가능합니다.');
-      const newRes = { id: Date.now().toString(), user_id: user.id, dong: user.dong, ho: user.ho,
-        date, hour, bay, status: 'active', created_at: new Date().toISOString() };
-      all.push(newRes);
+      const { date, bay } = data;
+      const hour = Number(data.hour);
+      const duration = Number(data.duration) || 1;
+      const hours = duration === 2 ? [hour, hour + 1] : [hour];
+
+      // 중복 체크 (선택한 모든 시간)
+      for (const h of hours) {
+        if (all.some(r => r.date === date && r.hour === h && r.bay === bay && r.status !== 'cancelled'))
+          throw new Error(`${h}시 타석이 이미 예약되어 있습니다.`);
+      }
+      // 1일 2시간 제한
+      const used = all.filter(r => r.user_id === user.id && r.date === date && r.status !== 'cancelled').length;
+      if (used + duration > 2) {
+        const remain = 2 - used;
+        if (remain <= 0) throw new Error('하루 최대 2시간 예약 가능합니다.');
+        throw new Error(`오늘 ${remain}시간만 더 예약할 수 있습니다.`);
+      }
+
+      const ids = [];
+      hours.forEach(h => {
+        const newRes = { id: (Date.now() + h).toString(), user_id: user.id, dong: user.dong, ho: user.ho,
+          date, hour: h, bay, status: 'active', created_at: new Date().toISOString() };
+        all.push(newRes);
+        ids.push(newRes.id);
+      });
       LS.set('reservations', all);
-      return { ok: true, id: newRes.id };
+      return { ok: true, ids };
     },
     PUT: (data) => {
       const all = LS.get('reservations', []);
