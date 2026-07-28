@@ -344,8 +344,24 @@
       <div class="time-grid" id="time-grid"></div>
     </div>
 
+    <div class="card" id="section-duration" style="display:none;">
+      <div class="card-title">⏱️ 이용 시간 선택 <span style="font-size:13px;font-weight:400;color:var(--gray);" id="selected-time-label"></span></div>
+      <div class="dur-grid">
+        <div class="dur-btn selected" id="dur-1" onclick="selectDuration(1)">
+          <div class="dur-icon">🕐</div>
+          <div class="dur-label">1시간</div>
+          <div class="dur-desc">기본 이용</div>
+        </div>
+        <div class="dur-btn" id="dur-2" onclick="selectDuration(2)">
+          <div class="dur-icon">🕑</div>
+          <div class="dur-label">2시간</div>
+          <div class="dur-desc">연장 이용</div>
+        </div>
+      </div>
+    </div>
+
     <div class="card" id="section-bay" style="display:none;">
-      <div class="card-title">🏌️ 타석 선택 <span style="font-size:13px;font-weight:400;color:var(--gray);" id="selected-time-label"></span></div>
+      <div class="card-title">🏌️ 타석 선택 <span style="font-size:13px;font-weight:400;color:var(--gray);" id="selected-bay-label"></span></div>
       <div class="bay-grid" id="bay-grid"></div>
     </div>
 
