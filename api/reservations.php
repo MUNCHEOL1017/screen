@@ -30,11 +30,14 @@ if ($method === 'POST') {
     $user = requireLogin();
     $data = body();
 
-    $date = $data['date'] ?? '';
-    $hour = isset($data['hour']) ? (int)$data['hour'] : -1;
-    $bay  = isset($data['bay'])  ? (int)$data['bay']  : 0;
+    $date     = $data['date'] ?? '';
+    $hour     = isset($data['hour'])     ? (int)$data['hour']     : -1;
+    $bay      = isset($data['bay'])      ? (int)$data['bay']      : 0;
+    $duration = isset($data['duration']) ? (int)$data['duration'] : 1;
 
     if (!$date || $hour < 0 || $hour > 23) jsonErr('입력값이 올바르지 않습니다.');
+    if ($duration < 1 || $duration > 2)    jsonErr('이용 시간은 1~2시간만 가능합니다.');
+    if ($duration === 2 && $hour + 1 > 22) jsonErr('마지막 시간대는 2시간 예약이 불가합니다.');
 
     // 과거 시간 체크
     $slotTime = new DateTime("{$date} " . str_pad($hour, 2, '0', STR_PAD_LEFT) . ":00:00");
@@ -42,29 +45,41 @@ if ($method === 'POST') {
 
     $db = getDB();
 
-    // 중복 예약 체크
-    $dup = $db->prepare(
+    // 중복 예약 체크 (선택한 모든 시간대)
+    $hours = $duration === 2 ? [$hour, $hour + 1] : [$hour];
+    $dup   = $db->prepare(
         'SELECT id FROM reservations
          WHERE date = ? AND hour = ? AND bay = ? AND status = "active" LIMIT 1'
     );
-    $dup->execute([$date, $hour, $bay]);
-    if ($dup->fetch()) jsonErr('이미 예약된 타석입니다.');
+    foreach ($hours as $h) {
+        $dup->execute([$date, $h, $bay]);
+        if ($dup->fetch()) jsonErr("{$h}시 타석이 이미 예약되어 있습니다.");
+    }
 
-    // 1일 2회 제한
+    // 1일 2회 제한 (duration 고려)
     $cnt = $db->prepare(
         'SELECT COUNT(*) FROM reservations
          WHERE user_id = ? AND date = ? AND status = "active"'
     );
     $cnt->execute([$user['id'], $date]);
-    if ((int)$cnt->fetchColumn() >= 2) jsonErr('하루 최대 2회 예약 가능합니다.');
+    $used = (int)$cnt->fetchColumn();
+    if ($used + $duration > 2) {
+        $remain = 2 - $used;
+        if ($remain <= 0) jsonErr('하루 최대 2시간 예약 가능합니다.');
+        jsonErr("오늘 {$remain}시간만 더 예약할 수 있습니다.");
+    }
 
     $ins = $db->prepare(
         'INSERT INTO reservations (user_id, dong, ho, date, hour, bay, status)
          VALUES (?, ?, ?, ?, ?, ?, "active")'
     );
-    $ins->execute([$user['id'], $user['dong'], $user['ho'], $date, $hour, $bay]);
+    $ids = [];
+    foreach ($hours as $h) {
+        $ins->execute([$user['id'], $user['dong'], $user['ho'], $date, $h, $bay]);
+        $ids[] = (string)$db->lastInsertId();
+    }
 
-    jsonOut(['ok' => true, 'id' => (string)$db->lastInsertId()], 201);
+    jsonOut(['ok' => true, 'ids' => $ids], 201);
 }
 
 // ── PUT — 예약 취소 ────────────────────────────────────────────────
