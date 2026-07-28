@@ -1,6 +1,17 @@
 <?php
 require_once __DIR__ . '/config.php';
 
+set_exception_handler(function(Throwable $e) {
+    http_response_code(500);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['ok' => false, 'error' => '서버 오류: ' . $e->getMessage()], JSON_UNESCAPED_UNICODE);
+    exit;
+});
+
+set_error_handler(function(int $errno, string $errstr) {
+    throw new \ErrorException($errstr, $errno);
+});
+
 function getDB(): PDO {
     static $pdo = null;
     if ($pdo) return $pdo;
