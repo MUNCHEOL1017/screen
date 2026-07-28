@@ -826,12 +826,13 @@ function renderCal() {
 }
 
 function selectDate(dateStr) {
-  selectedDate = dateStr; selectedHour = null; selectedBay = null;
+  selectedDate = dateStr; selectedHour = null; selectedBay = null; selectedDuration = 1;
   renderCal();
   const [y,m,d] = dateStr.split('-');
   const dow = ['일','월','화','수','목','금','토'][new Date(dateStr).getDay()];
   document.getElementById('selected-date-label').textContent = `${y}년 ${m}월 ${d}일 (${dow})`;
   document.getElementById('section-time').style.display = '';
+  document.getElementById('section-duration').style.display = 'none';
   document.getElementById('section-bay').style.display = 'none';
   document.getElementById('section-confirm').style.display = 'none';
   renderTimeGrid();
