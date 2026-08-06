@@ -42,7 +42,7 @@ function requireLogin() {
     return $_SESSION['user'];
 }
 
-function requireAdmin(): array {
+function requireAdmin() {
     $user = requireLogin();
     if (empty($user['isAdmin'])) jsonErr('관리자 권한이 필요합니다.', 403);
     return $user;
