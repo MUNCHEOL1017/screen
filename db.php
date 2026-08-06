@@ -36,7 +36,7 @@ function jsonErr(string $msg, int $code = 400): void {
     jsonOut(['ok' => false, 'error' => $msg], $code);
 }
 
-function requireLogin(): array {
+function requireLogin() {
     if (session_status() === PHP_SESSION_NONE) session_start();
     if (empty($_SESSION['user'])) jsonErr('로그인이 필요합니다.', 401);
     return $_SESSION['user'];
